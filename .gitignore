@@ -1,0 +1,17 @@
+# Local private user config, personal libraries, and generated databases MUST NEVER be committed
+config.local.json
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+*.epub
+*.pdf
+*.docx
+*.rtf
+library/
+data/private/

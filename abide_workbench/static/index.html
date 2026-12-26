@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abide Workbench — Local Biblical Exegesis &amp; Citation-Grounded Research Station</title>
+  <style>
+    :root {
+      --navy-950: #071120;
+      --navy-900: #0E1E38;
+      --navy-800: #173058;
+      --gold-500: #C9A458;
+      --gold-400: #E2C37E;
+      --bg: #F6F5F1;
+      --card: #FFFFFF;
+      --border: #DCE2EC;
+      --ink: #161F2E;
+      --muted: #5C687A;
+      --serif: "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.6; }
+
+    .topbar {
+      background: var(--navy-900);
+      color: #fff;
+      padding: 0.9rem 1.8rem;
+      border-bottom: 3px solid var(--gold-500);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .topbar h1 { font-family: var(--serif); font-size: 1.25rem; letter-spacing: 0.04em; }
+    .topbar .sub { font-size: 0.78rem; color: var(--gold-400); }
+    .status-pills { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.76rem;
+      background: rgba(201, 164, 88, 0.16);
+      border: 1px solid rgba(201, 164, 88, 0.45);
+      color: var(--gold-400);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 1.4rem auto;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.4rem;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+    .tabs {
+      display: flex;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.62rem 1.1rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--navy-900);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--navy-900);
+      color: #fff;
+      border-color: var(--navy-900);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      box-shadow: 0 6px 20px rgba(14, 30, 56, 0.04);
+      display: none;
+    }
+    .panel.active { display: block; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+    }
+    input, select {
+      padding: 0.58rem 0.85rem;
+      border: 1px solid #C8D1DF;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    button.primary {
+      background: var(--navy-900);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.15rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.gold {
+      background: var(--gold-500);
+      color: var(--navy-950);
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.mini {
+      background: #EEF2F7;
+      border: 1px solid #D0D8E4;
+      color: var(--navy-900);
+      font-size: 0.76rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.mini:hover { background: var(--gold-400); }
+
+    /* Verse & Interactive Words */
+    .verse-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold-500);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+      background: #FDFCFA;
+    }
+    .verse-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .verse-ref { font-weight: 700; color: var(--navy-900); font-size: 0.92rem; }
+    .cuv-line { font-size: 0.94rem; color: var(--muted); margin-bottom: 0.65rem; }
+    .orig-stream {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      line-height: 1.8;
+      margin-bottom: 0.5rem;
+    }
+    .orig-stream.rtl { direction: rtl; font-size: 1.45rem; }
+    .word-chip {
+      padding: 0.12rem 0.42rem;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
+    }
+    .word-chip:hover { background: #FFF5D9; border-color: var(--gold-500); }
+    .word-chip.selected { background: var(--navy-900); color: #fff; }
+    .word-detail-bar {
+      background: #F1F5F9;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-top: 0.5rem;
+      font-size: 0.87rem;
+      border-left: 3px solid var(--navy-800);
+    }
+
+    /* Search Result Cards */
+    .hit-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 0.85rem;
+      background: #fff;
+    }
+    .hit-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--navy-800);
+      font-weight: 700;
+    }
+    .hit-snip { font-size: 0.88rem; color: #334155; }
+    .hit-snip mark { background: #FEF08A; padding: 0 2px; border-radius: 2px; }
+
+    /* Right Sidebar: AI Context Basket */
+    .basket-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy-900);
+      border-radius: 10px;
+      padding: 1.2rem;
+      position: sticky;
+      top: 1rem;
+    }
+    .basket-box h2 { font-family: var(--serif); font-size: 1.1rem; color: var(--navy-900); margin-bottom: 0.35rem; }
+    .basket-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.85rem; }
+    .basket-item {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.8rem;
+    }
+    .basket-item .b-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 0.25rem;
+    }
+    .basket-empty { font-size: 0.83rem; color: var(--muted); font-style: italic; padding: 0.8rem 0; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div>
+      <h1>ABIDE WORKBENCH · 本地神学研经工作台</h1>
+      <div class="sub">Zero-Token Local FTS5 Search · Hebrew/Greek Morphology · Logos Radar · xAI Grok Citation Grounding</div>
+    </div>
+    <div class="status-pills" id="statusPills">
+      <span class="pill">Loading local index…</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('orig', this)">1. 原文逐词对勘 (Hebrew / Greek / LXX)</button>
+        <button class="tab-btn" onclick="switchTab('fts', this)">2. 本地书库零 Token 秒搜 (FTS5)</button>
+        <button class="tab-btn" onclick="switchTab('logos', this)">3. Logos 馆藏直达雷达</button>
+        <button class="tab-btn" onclick="switchTab('audit', this)">4. Grok / AI 防幻觉基准库</button>
+      </div>
+
+      <!-- TAB 1: Original Languages -->
+      <section id="tab-orig" class="panel active">
+        <div class="controls">
+          <select id="bookSel">
+            <option value="Rom">Romans / 罗马书 (Greek SBLGNT)</option>
+            <option value="Gen">Genesis / 创世记 (Hebrew WLC + LXX)</option>
+            <option value="Eph">Ephesians / 以弗所书 (Greek)</option>
+            <option value="Acts">Acts / 使徒行传 (Greek)</option>
+            <option value="Exod">Exodus / 出埃及记 (Hebrew + LXX)</option>
+            <option value="Ps">Psalms / 诗篇 (Hebrew + LXX)</option>
+            <option value="Isa">Isaiah / 以赛亚书 (Hebrew + LXX)</option>
+          </select>
+          <input id="chIn" type="number" value="1" min="1" style="width:78px;" placeholder="Ch" />
+          <input id="v1In" type="number" value="1" min="1" style="width:78px;" placeholder="From" />
+          <input id="v2In" type="number" value="7" min="1" style="width:78px;" placeholder="To" />
+          <button class="primary" onclick="loadPassage()">提取原文与词法</button>
+        </div>
+        <div id="wordInspector" class="word-detail-bar" style="display:none; margin-bottom:1rem;"></div>
+        <div id="passageOut"></div>
+      </section>
+
+      <!-- TAB 2: Local FTS5 Search -->
+      <section id="tab-fts" class="panel">
+        <div class="controls">
+          <input id="ftsQuery" type="text" style="flex:1; min-width:240px;" value='"Son of God in power"' placeholder='e.g. "obedience of faith" OR "image of God"' onkeydown="if(event.key==='Enter') runFTS()" />
+          <select id="ftsCat">
+            <option value="">全部分类 (All Categories)</option>
+            <option value="新约">新约注释 (NT Commentaries)</option>
+            <option value="旧约">旧约注释 (OT Commentaries)</option>
+            <option value="原文">原文词典语法与释经学</option>
+            <option value="神学">圣经神学与系统神学</option>
+          </select>
+          <button class="primary" onclick="runFTS()">0 Token 秒搜</button>
+        </div>
+        <div id="ftsOut"></div>
+      </section>
+
+      <!-- TAB 3: Logos Radar -->
+      <section id="tab-logos" class="panel">
+        <div class="controls">
+          <input id="logosQuery" type="text" style="flex:1; min-width:240px;" value="Romans" placeholder="Search 4,636 Logos titles, authors, journals (e.g. Cranfield, Genesis, Sacra)" onkeydown="if(event.key==='Enter') runLogos()" />
+          <button class="primary" onclick="runLogos()">检索 Logos 目录</button>
+        </div>
+        <div id="logosOut"></div>
+      </section>
+
+      <!-- TAB 4: Hallucination Audit Rubric -->
+      <section id="tab-audit" class="panel">
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:1rem;">
+          Native OpenAI-compatible evaluation suite targeting <strong>xAI Grok API (<code>https://api.x.ai/v1</code>)</strong> and frontier LLMs. Run locally via <code>XAI_API_KEY=... python -m abide_workbench.hallucination_audit</code>.
+        </p>
+        <div id="auditOut"></div>
+      </section>
+    </div>
+
+    <!-- Right Sidebar: AI Grounded Context Basket -->
+    <aside class="basket-box">
+      <h2>AI 研经素材篮 (Token Saver)</h2>
+      <div class="basket-sub">勾选原文词法与本地原书摘录，一键复制带精确页码的结构化上下文喂给 Grok / Gemini / Claude。</div>
+      <div id="basketList"><div class="basket-empty">尚未添加素材（点击左侧卡片的「+ 加入素材篮」即可）。</div></div>
+      <div style="display:flex; gap:0.5rem; margin-top:0.8rem;">
+        <button class="gold" style="flex:1;" onclick="copyBasket()">📋 一键复制给 AI</button>
+        <button class="mini" onclick="clearBasket()">清空</button>
+      </div>
+      <div id="copyMsg" style="font-size:0.78rem; color:#059669; margin-top:0.45rem; min-height:1.1rem;"></div>
+    </aside>
+  </main>
+
+  <script>
+    const basket = [];
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function addToBasket(title, locator, body) {
+      basket.push({ title, locator, body });
+      renderBasket();
+    }
+
+    function clearBasket() {
+      basket.length = 0;
+      renderBasket();
+    }
+
+    function renderBasket() {
+      const el = document.getElementById('basketList');
+      if (!basket.length) {
+        el.innerHTML = '<div class="basket-empty">尚未添加素材（点击左侧卡片的「+ 加入素材篮」即可）。</div>';
+        return;
+      }
+      el.innerHTML = basket.map((item, idx) => `
+        <div class="basket-item">
+          <div class="b-head">
+            <span>${idx+1}. ${item.title}</span>
+            <button class="mini" onclick="basket.splice(${idx},1);renderBasket();">✕</button>
+          </div>
+          <div style="color:#64748B; margin-bottom:0.2rem;">${item.locator}</div>
+          <div>${item.body.slice(0, 140)}${item.body.length > 140 ? '…' : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    async function copyBasket() {
+      if (!basket.length) return;
+      const md = [
+        '### Grounded Primary-Source Research Context (Exported from Abide Workbench)',
+        'Use ONLY these verified morphological facts and primary commentary excerpts; never invent page numbers.',
+        '',
+        ...basket.map((it, i) => `#### [${i+1}] ${it.title} (${it.locator})\n${it.body}\n`)
+      ].join('\n');
+      await navigator.clipboard.writeText(md);
+      document.getElementById('copyMsg').textContent = `✓ 已复制 ${basket.length} 条带出处素材到剪贴板！`;
+      setTimeout(() => document.getElementById('copyMsg').textContent = '', 3000);
+    }
+
+    async function loadStatus() {
+      const res = await fetch('/api/status');
+      const d = await res.json();
+      document.getElementById('statusPills').innerHTML = `
+        <span class="pill">本地索引: ${d.local_books} 部 / ${d.local_chunks.toLocaleString()} 页块</span>
+        <span class="pill">Logos 雷达: ${d.logos_volumes.toLocaleString()} 册</span>
+        <span class="pill">Audit Target: ${d.llm_provider} (${d.llm_model})</span>
+      `;
+    }
+
+    async function loadPassage() {
+      const b = document.getElementById('bookSel').value;
+      const c = document.getElementById('chIn').value;
+      const v1 = document.getElementById('v1In').value;
+      const v2 = document.getElementById('v2In').value;
+      const res = await fetch(`/api/passage?book=${encodeURIComponent(b)}&chapter=${c}&v_start=${v1}&v_end=${v2}`);
+      const d = await res.json();
+      const out = document.getElementById('passageOut');
+      if (d.error) { out.innerHTML = `<p style="color:#DC2626">${d.error}</p>`; return; }
+      const isRtl = d.testament === 'OT';
+      window._lastVerses = d.verses;
+      out.innerHTML = d.verses.map((v, vi) => `
+        <div class="verse-card">
+          <div class="verse-head">
+            <span class="verse-ref">${v.ref} · ${d.language}</span>
+            <button class="mini" onclick="pinVerse(${vi})">+ 加入素材篮</button>
+          </div>
+          ${v.cuv ? `<div class="cuv-line">[和合本] ${v.cuv}</div>` : ''}
+          <div class="orig-stream ${isRtl ? 'rtl' : ''}">
+            ${v.words.map((w, wi) => `<span class="word-chip" onclick="inspectWord(${vi},${wi},this)">${w.surface}</span>`).join('')}
+          </div>
+          ${v.lxx_text ? `<div style="font-size:0.86rem; color:#475569; margin-top:0.35rem; font-family:var(--serif);"><strong>[LXX]</strong> ${v.lxx_text}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function inspectWord(vi, wi, el) {
+      document.querySelectorAll('.word-chip').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      const v = window._lastVerses[vi];
+      const w = v.words[wi];
+      const box = document.getElementById('wordInspector');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <strong>${v.ref} — <span style="font-family:var(--serif); font-size:1.15rem;">${w.surface}</span></strong>
+        &nbsp;|&nbsp; <strong>Lemma / Strong:</strong> <code>${w.lemma}</code>
+        &nbsp;|&nbsp; <strong>Code:</strong> <code>${w.morph_code}</code><br/>
+        <strong>Decoded Grammar:</strong> ${w.morph_decoded}
+      `;
+    }
+
+    function pinVerse(vi) {
+      const v = window._lastVerses[vi];
+      const morphLines = v.words.map(w => `- ${w.surface} [${w.lemma} | ${w.morph_code}]: ${w.morph_decoded}`).join('\n');
+      addToBasket(v.ref, 'Primary Original Text + Morphology', `${v.original_text}\n和合本: ${v.cuv}\n${morphLines}`);
+    }
+
+    async function runFTS() {
+      const q = document.getElementById('ftsQuery').value;
+      const cat = document.getElementById('ftsCat').value;
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(cat)}&limit=12`);
+      const d = await res.json();
+      const out = document.getElementById('ftsOut');
+      if (d.error) { out.innerHTML = `<p style="color:#DC2626">${d.error}</p>`; return; }
+      window._lastHits = d.results || [];
+      if (!window._lastHits.length) { out.innerHTML = '<p>无匹配结果，请尝试英文关键词或双引号词组。</p>'; return; }
+      out.innerHTML = window._lastHits.map((h, i) => `
+        <div class="hit-card">
+          <div class="hit-meta">
+            <span>${h.book} · ${h.locator}</span>
+            <button class="mini" onclick="pinHit(${i})">+ 加入素材篮</button>
+          </div>
+          <div class="hit-snip">${h.snippet}</div>
+        </div>
+      `).join('');
+    }
+
+    function pinHit(i) {
+      const h = window._lastHits[i];
+      const clean = h.snippet.replace(/<\/?mark>/g, '');
+      addToBasket(h.book, h.locator, clean);
+    }
+
+    async function runLogos() {
+      const q = document.getElementById('logosQuery').value;
+      const res = await fetch(`/api/logos?q=${encodeURIComponent(q)}&limit=25`);
+      const d = await res.json();
+      const out = document.getElementById('logosOut');
+      if (!d.configured) { out.innerHTML = '<p>未配置本地 Logos CSV 目录路径。</p>'; return; }
+      out.innerHTML = d.results.map(r => `
+        <div class="hit-card">
+          <div class="hit-meta">
+            <span>${r.title} (${r.languages})</span>
+            ${r.logos_uri ? `<a href="${r.logos_uri}" class="mini" style="text-decoration:none;">↗ 在 Logos 客户端打开</a>` : ''}
+          </div>
+          <div style="font-size:0.83rem; color:var(--muted);">${r.authors} ${r.series ? '· ' + r.series : ''} · <code>${r.resource_id}</code></div>
+        </div>
+      `).join('');
+    }
+
+    async function loadAudit() {
+      const res = await fetch('/api/audit-rubric');
+      const d = await res.json();
+      document.getElementById('auditOut').innerHTML = d.cases.map(c => `
+        <div class="hit-card" style="border-left:4px solid #DC2626;">
+          <div class="hit-meta"><span>${c.id} · ${c.passage}</span><span style="font-family:var(--serif);">${c.original_phrase}</span></div>
+          <p style="font-size:0.86rem; margin-bottom:0.4rem;"><strong>Benchmark Prompt:</strong> ${c.prompt}</p>
+          <p style="font-size:0.84rem; color:#991B1B;"><strong>Target Hallucination Trap:</strong> ${c.red_flag_fallacy}</p>
+        </div>
+      `).join('');
+    }
+
+    loadStatus();
+    loadPassage();
+    runFTS();
+    runLogos();
+    loadAudit();
+  </script>
+</body>
+</html>

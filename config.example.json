@@ -1,0 +1,19 @@
+{
+  "sqlite_fts_path": "./data/library_fts.sqlite",
+  "book_directories": [
+    "./data/books"
+  ],
+  "morphhb_wlc_dir": "./data/original_raw/morphhb/wlc",
+  "sblgnt_dir": "./data/original_raw/sblgnt",
+  "lxx_morph_dir": "./data/original_raw/lxx/data/morph-morpheus",
+  "cuv_json_path": "",
+  "logos_catalog_csv": "",
+  "server_host": "127.0.0.1",
+  "server_port": 8787,
+  "llm_audit": {
+    "provider": "xai",
+    "base_url": "https://api.x.ai/v1",
+    "model": "grok-4",
+    "api_key_env": "XAI_API_KEY"
+  }
+}
