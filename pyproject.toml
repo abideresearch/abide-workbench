@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "abide-workbench"
 version = "0.2.0"
-description = "Open-source local Biblical Hebrew/Greek morphological workbench, zero-token SQLite FTS5 research library search, and xAI Grok citation-hallucination audit harness."
+description = "Source-available core for Abide Research: local Biblical Hebrew/Greek morphological workbench, zero-token SQLite FTS5 research library search, and xAI Grok citation-hallucination audit harness."
 readme = "README.md"
-license = {text = "MIT"}
+license = {text = "Proprietary - Source-Available Non-Commercial (All Rights Reserved)"}
 requires-python = ">=3.10"
 authors = [
   {name = "Abide Research", email = "abideinhim7777777@gmail.com"}

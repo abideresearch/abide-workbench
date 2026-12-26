@@ -1,11 +1,11 @@
 # Abide Workbench
 
 [![CI](https://github.com/abideresearch/abide-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/abideresearch/abide-workbench/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-C9A458.svg)](LICENSE)
+[![License: Source-Available](https://img.shields.io/badge/License-Source--Available%20(Non--Commercial)-C9A458.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-0E1E38.svg)](https://www.python.org/)
 [![Live Explorer](https://img.shields.io/badge/Live%20Demo-abideresearch.pages.dev%2Fexplorer-0E1E38.svg)](https://abideresearch.pages.dev/explorer)
 
-**Open-source local philological workbench & citation-grounded AI hallucination audit suite for Biblical Hebrew, Koine Greek, and humanities research.**
+**Source-available core of Abide Research — a local-first philological workbench & citation-grounded AI hallucination audit suite for Biblical Hebrew, Koine Greek, and humanities research.**
 
 > **Live Browser Demo (Zero-Backend):** [abideresearch.pages.dev/explorer](https://abideresearch.pages.dev/explorer) — Interactive Hebrew (WLC/OSHB) & Greek (SBLGNT/MorphGNT) morphological explorer with real-time AI exegetical fallacy guardrails.  
 > **Flagship Bilingual Research Dossier:** [Romans 1:1–7 Exegetical Synthesis & AI Audit](https://abideresearch.pages.dev/samples/romans-1-1-7)
@@ -106,8 +106,9 @@ python3 -m abide_workbench.hallucination_audit
 
 ---
 
-## Licensing & Copyright Integrity
+## Licensing, Open-Core Boundary & Copyright Integrity
 
-- **Code**: Licensed under the [MIT License](LICENSE).
+- **Source-Available Core (This Repository)**: Licensed under the [Abide Research Source-Available Non-Commercial License v1.0](LICENSE) — free to inspect, run locally for personal academic study, and verify benchmarks; **all commercial, hosted web/SaaS, and redistribution rights are reserved**.
+- **Proprietary Commercial Platform**: Advanced bilingual exegetical dossiers, expanded 50+ theological hallucination audit rubrics, sermon/study workflow pipelines, and the upcoming hosted Abide Research web platform remain closed-source and proprietary to Abide Research.
 - **Datasets**: This repository contains **zero copyrighted books, commentaries, or third-party publications**. Live browser demos strictly use openly licensed critical texts: Open Scriptures Hebrew Bible (CC BY 4.0), MorphGNT/SBLGNT (CC BY-SA 4.0), and 1919 Chinese Union Version (Public Domain).
 - **Independence**: Abide Research is an independent digital humanities project and is not affiliated with or endorsed by any seminary, Bible software vendor, or publisher.
