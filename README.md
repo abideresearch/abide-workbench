@@ -1,57 +1,23 @@
 # Abide Workbench
 
+[Open the explorer](https://abideresearch.pages.dev/explorer) · [Read the Romans 1:1–7 study](https://abideresearch.pages.dev/samples/romans-1-1-7) · [Run locally](#quick-start) · [Abide Research](https://github.com/abideresearch)
+
 [![CI](https://github.com/abideresearch/abide-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/abideresearch/abide-workbench/actions/workflows/ci.yml)
 [![License: Source-Available](https://img.shields.io/badge/License-Source--Available%20(Non--Commercial)-C9A458.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-0E1E38.svg)](https://www.python.org/)
-[![Live Explorer](https://img.shields.io/badge/Live%20Demo-abideresearch.pages.dev%2Fexplorer-0E1E38.svg)](https://abideresearch.pages.dev/explorer)
 
-**Source-available core of Abide Research — a local-first philological workbench & citation-grounded AI hallucination audit suite for Biblical Hebrew, Koine Greek, and humanities research.**
+Study Biblical Hebrew and Koine Greek, search a personal reference library, and check the sources behind an AI-generated answer. The browser demo covers selected passages. The Python workbench runs locally with texts and reference works you supply.
 
-> **Live Browser Demo (Zero-Backend):** [abideresearch.pages.dev/explorer](https://abideresearch.pages.dev/explorer) — Interactive Hebrew (WLC/OSHB) & Greek (SBLGNT/MorphGNT) morphological explorer with real-time AI exegetical fallacy guardrails.  
-> **Flagship Bilingual Research Dossier:** [Romans 1:1–7 Exegetical Synthesis & AI Audit](https://abideresearch.pages.dev/samples/romans-1-1-7)
+## What you can do
 
----
+| Task | How it works |
+| --- | --- |
+| Inspect a word | Compare morphology in the Hebrew Bible, Greek New Testament and Septuagint using configured datasets. |
+| Locate a passage | Search a local SQLite FTS5 index with BM25 ranking. Search itself requires no model API calls. |
+| Review a citation | Collect excerpts and source locations in the context basket. Compare each claim with the original edition before citing it. |
+| Evaluate a model | Inspect the audit rubric offline or run a live evaluation through a configured provider. |
 
-## Why This Exists
-
-Frontier LLMs dramatically accelerate humanities and theological research—but left ungrounded, they routinely:
-1. **Fabricate scholarly citations & page numbers** in commentaries and journals;
-2. **Commit classic philological fallacies** (e.g., Carson's root/etymological fallacies or mechanical aspect over-reading);
-3. **Flatten complex Greek/Hebrew syntax** (e.g., misattaching prepositional modifiers in Rom 1:4 or conflating Hebrew *wayyiqtol* narrative chains).
-
-**Abide Workbench** solves this with a **local-first, zero-token retrieval & verification architecture**:
-- Decodes **Open Scriptures Hebrew Bible (OSHB/WLC)**, **MorphGNT/SBLGNT**, and **Swete Septuagint (LXX)** morphology offline in milliseconds;
-- Indexes a researcher's own legally owned EPUB/PDF/DOCX/RTF reference volumes into a local **SQLite FTS5 + BM25** database (consuming **0 LLM tokens** during search);
-- Exports strictly verified, locator-tagged context packets (**AI Context Basket**) to feed frontier models like **xAI Grok** with 90%+ lower token overhead and verifiable citations;
-- Includes a pluggable **Multi-Model Exegetical Hallucination Benchmark (`hallucination_audit.py`)** pre-configured for **xAI Grok API (`https://api.x.ai/v1`)**.
-
----
-
-## Architecture
-
-```text
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     Abide Workbench (Localhost Web UI)                  │
-│  [1] Hebrew/Greek/LXX Parser  [2] FTS5 Library Search  [3] AI Basket    │
-└───────────────┬──────────────────────────┬──────────────────────────────┘
-                │                          │
-                ▼                          ▼
-┌──────────────────────────────┐  ┌───────────────────────────────────────┐
-│ Open Primary Text Datasets   │  │ Private Local SQLite FTS5 Index       │
-│ • OSHB / WLC (39 OT books)   │  │ • User's own local EPUB/PDF/DOCX/RTF  │
-│ • SBLGNT / MorphGNT (27 NT)  │  │ • BM25 ranking + exact page locators  │
-│ • Swete LXX + Morpheus       │  │ • 0 cloud upload · 0 search tokens    │
-└──────────────────────────────┘  └───────────────────────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│        Hallucination Benchmark Harness (`hallucination_audit.py`)       │
-│  OpenAI-Compatible Client -> xAI Grok API (`api.x.ai/v1`) / Multi-LLM   │
-│  Rubric: Morphological accuracy · Fallacy detection · Citation fidelity │
-└─────────────────────────────────────────────────────────────────────────┘
-```
-
----
+The local search and the live model audit have different privacy boundaries. A live run sends prompts to the provider and may incur API charges. Keep credentials, local paths and private texts out of Git.
 
 ## Quick Start
 
@@ -74,13 +40,13 @@ python3 -m abide_workbench.server
 # Opens on http://127.0.0.1:8787
 ```
 
-### 4. Run the Exegetical Hallucination Audit (xAI Grok API Ready)
+### 4. Inspect or run the audit
 ```bash
 # Dry-run rubric inspection (no API key required)
 python3 -m abide_workbench.hallucination_audit --dry-run
 
 # Live evaluation against xAI Grok API
-export XAI_API_KEY="your-xai-api-key"
+# Set XAI_API_KEY privately in your environment before the live run.
 python3 -m abide_workbench.hallucination_audit
 ```
 
@@ -95,9 +61,9 @@ python3 -m abide_workbench.hallucination_audit
 
 ---
 
-## Roadmap (xAI Grok & Grok Build Integration)
+## Roadmap
 
-- [x] Offline Hebrew (OSHM) & Greek (MorphGNT) morphological decoding engine with unit tests & GitHub Actions CI
+- [x] Offline Hebrew (OSHB) & Greek (MorphGNT) morphological decoding engine with unit tests & GitHub Actions CI
 - [x] Local 4-tab Web Workbench (`127.0.0.1:8787`) with BM25 FTS5 retrieval and Grounded AI Context Basket
 - [x] Zero-backend Cloudflare Pages live explorer (`abideresearch.pages.dev/explorer`)
 - [ ] Expand hallucination benchmark suite from 4 core cruxes to **50+ OT/NT philological & citation-verification test cases** benchmarked across **Grok 4 / Grok Ultra** vs. Claude & Gemini
