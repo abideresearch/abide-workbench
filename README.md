@@ -1,6 +1,6 @@
 # Abide Workbench
 
-[Open the explorer](https://abideresearch.pages.dev/explorer) · [Read the Romans 1:1–7 study](https://abideresearch.pages.dev/samples/romans-1-1-7) · [Run locally](#quick-start) · [Abide Research](https://github.com/abideresearch)
+[Open the explorer](https://abideresearch.pages.dev/explorer) · [Abide Lab tools](https://abidelab.ai.studio) · [Read the Romans 1:1–7 study](https://abideresearch.pages.dev/samples/romans-1-1-7) · [Run locally](#quick-start) · [Abide Research](https://github.com/abideresearch)
 
 [![CI](https://github.com/abideresearch/abide-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/abideresearch/abide-workbench/actions/workflows/ci.yml)
 [![License: Source-Available](https://img.shields.io/badge/License-Source--Available%20(Non--Commercial)-C9A458.svg)](LICENSE)
