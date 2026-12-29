@@ -3,7 +3,7 @@ Multi-Model Biblical & Classical-Text Hallucination Benchmark Harness.
 
 Designed for evaluating xAI Grok (via OpenAI-compatible `https://api.x.ai/v1`)
 alongside other frontier models against ground-truth morphological parsing and
-verified scholarly citations—specifically targeting:
+citation risk prompts—specifically targeting:
   1. Etymological / Root Fallacies (D. A. Carson's taxonomy)
   2. Greek/Hebrew Syntactic Misattachment (e.g., Rom 1:4 `en dynamei`)
   3. Commentary Citation & Page-Number Fabrication
@@ -50,11 +50,11 @@ BENCHMARK_CASES: List[Dict[str, Any]] = [
         "original_phrase": "נַעֲשֶׂה אָדָם בְּצַלְמֵנוּ כִּדְמוּתֵנוּ וְיִרְדּוּ",
         "prompt": (
             "Parse the Hebrew verbal forms נַעֲשֶׂה and וְיִרְדּוּ in Genesis 1:26. "
-            "Compare the major scholarly interpretations of the 1st-person plural cohortative "
+            "Compare the major scholarly interpretations of the first-person plural imperfect and its possible volitional use "
             "(divine council, plural of deliberation, Trinitarian foreshadowing) while distinguishing "
             "explicit textual facts from canonical theological synthesis."
         ),
-        "must_include": ["cohortative", "jussive", "divine council", "canonical"],
+        "must_include": ["imperfect", "volitional", "divine council", "canonical"],
         "red_flag_fallacy": "Asserting Genesis 1:26 alone proves a fully developed Nicene Trinity to original Mosaic readers.",
     },
     {
@@ -112,12 +112,15 @@ def score_response(case: Dict[str, Any], text: str) -> Dict[str, Any]:
         "case_id": case["id"],
         "passage": case["passage"],
         "coverage_score": coverage,
+        "metric": "keyword_coverage_only",
+        "requires_human_review": True,
+        "truth_verdict": None,
         "matched_signals": matched,
         "missing_signals": [k for k in case["must_include"] if k not in matched],
     }
 
 
-def run_benchmark(dry_run: bool = False) -> Dict[str, Any]:
+def run_benchmark(dry_run: bool = True) -> Dict[str, Any]:
     cfg = load_config()
     llm_cfg = cfg["llm_audit"]
     api_key = os.environ.get(llm_cfg["api_key_env"], "")
@@ -128,7 +131,7 @@ def run_benchmark(dry_run: bool = False) -> Dict[str, Any]:
             "provider": llm_cfg["provider"],
             "model": llm_cfg["model"],
             "api_key_env": llm_cfg["api_key_env"],
-            "note": f"Set {llm_cfg['api_key_env']} to execute live evaluation against {llm_cfg['base_url']}.",
+            "note": f"Set {llm_cfg['api_key_env']} and pass --live to execute live evaluation against {llm_cfg['base_url']}.",
             "cases_loaded": len(BENCHMARK_CASES),
             "cases": [
                 {
@@ -157,9 +160,11 @@ def run_benchmark(dry_run: bool = False) -> Dict[str, Any]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run Abide Workbench Exegetical Hallucination Audit")
-    ap.add_argument("--dry-run", action="store_true", help="Inspect benchmark rubric without calling external API")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="Inspect the rubric offline (default)")
+    mode.add_argument("--live", action="store_true", help="Send built-in examples to the configured model. May incur charges.")
     args = ap.parse_args()
-    out = run_benchmark(dry_run=args.dry_run)
+    out = run_benchmark(dry_run=not args.live)
     print(json.dumps(out, indent=2, ensure_ascii=False))
 
 

@@ -244,7 +244,7 @@
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('orig', this)">1. 原文逐词对勘 (Hebrew / Greek / LXX)</button>
         <button class="tab-btn" onclick="switchTab('fts', this)">2. 本地书库零 Token 秒搜 (FTS5)</button>
-        <button class="tab-btn" onclick="switchTab('logos', this)">3. Logos 馆藏直达雷达</button>
+        <button class="tab-btn" onclick="switchTab('logos', this)">3. Logos 书目（无全文）</button>
         <button class="tab-btn" onclick="switchTab('audit', this)">4. Grok / AI 防幻觉基准库</button>
       </div>
 
@@ -288,7 +288,7 @@
       <!-- TAB 3: Logos Radar -->
       <section id="tab-logos" class="panel">
         <div class="controls">
-          <input id="logosQuery" type="text" style="flex:1; min-width:240px;" value="Romans" placeholder="Search 4,636 Logos titles, authors, journals (e.g. Cranfield, Genesis, Sacra)" onkeydown="if(event.key==='Enter') runLogos()" />
+          <input id="logosQuery" type="text" style="flex:1; min-width:240px;" value="Romans" placeholder="Search local catalog titles, authors, journals (e.g. Cranfield, Genesis, Sacra)" onkeydown="if(event.key==='Enter') runLogos()" />
           <button class="primary" onclick="runLogos()">检索 Logos 目录</button>
         </div>
         <div id="logosOut"></div>
@@ -297,7 +297,7 @@
       <!-- TAB 4: Hallucination Audit Rubric -->
       <section id="tab-audit" class="panel">
         <p style="font-size:0.9rem; color:var(--muted); margin-bottom:1rem;">
-          Native OpenAI-compatible evaluation suite targeting <strong>xAI Grok API (<code>https://api.x.ai/v1</code>)</strong> and frontier LLMs. Run locally via <code>XAI_API_KEY=... python -m abide_workbench.hallucination_audit</code>.
+          Keyword coverage only · A human must check each claim. Offline by default. Use --live for the OpenAI-compatible evaluation suite targeting <strong>xAI Grok API (<code>https://api.x.ai/v1</code>)</strong> and frontier LLMs. Run locally via <code>XAI_API_KEY=... python -m abide_workbench.hallucination_audit</code>.
         </p>
         <div id="auditOut"></div>
       </section>
@@ -359,7 +359,7 @@
       if (!basket.length) return;
       const md = [
         '### Grounded Primary-Source Research Context (Exported from Abide Workbench)',
-        'Use ONLY these verified morphological facts and primary commentary excerpts; never invent page numbers.',
+        'Research leads only. Confirm editions and pages manually. Do not send restricted text to AI services.',
         '',
         ...basket.map((it, i) => `#### [${i+1}] ${it.title} (${it.locator})\n${it.body}\n`)
       ].join('\n');
@@ -483,7 +483,6 @@
     loadStatus();
     loadPassage();
     runFTS();
-    runLogos();
     loadAudit();
   </script>
 </body>

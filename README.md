@@ -41,13 +41,15 @@ python3 -m abide_workbench.server
 ```
 
 ### 4. Inspect or run the audit
+
+Offline by default, even with a configured key. The score measures keyword coverage only. A negated claim can match every keyword. A human must review meaning, attribution and source location. Do not add licensed excerpts to test fixtures.
 ```bash
 # Dry-run rubric inspection (no API key required)
 python3 -m abide_workbench.hallucination_audit --dry-run
 
 # Live evaluation against xAI Grok API
 # Set XAI_API_KEY privately in your environment before the live run.
-python3 -m abide_workbench.hallucination_audit
+python3 -m abide_workbench.hallucination_audit --live
 ```
 
 ---
