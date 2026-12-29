@@ -41,7 +41,29 @@ def make_handler(cfg: dict):
             # Quiet clean stdout logging
             return
 
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+            super().end_headers()
+
+        def _local(self):
+            host = self.headers.get("Host", "")
+            port = self.server.server_port
+            allowed = (f"127.0.0.1:{port}", f"localhost:{port}")
+            return (host in allowed and self.headers.get("Origin", "http://" + host) == "http://" + host
+                    and self.headers.get("Sec-Fetch-Site", "none") in ("same-origin", "none"))
+
         def do_GET(self) -> None:
+            if not self._local():
+                return self.send_error(403)
+            try:
+                return self._get()
+            except (ValueError, TypeError, KeyError):
+                return self._send_json({"error": "Invalid request"}, 400)
+
+        def _get(self) -> None:
             parsed = urlparse(self.path)
             qs = parse_qs(parsed.query)
 
@@ -54,6 +76,7 @@ def make_handler(cfg: dict):
                 return self._send_json({
                     "ok": True,
                     "config_source": cfg.get("_loaded_from", "defaults"),
+                    "registered_files": fts.get("registered_files", 0),
                     "local_books": fts.get("total_books", 0),
                     "local_chunks": fts.get("total_chunks", 0),
                     "logos_volumes": logos.get("total_volumes", 0),
@@ -67,19 +90,21 @@ def make_handler(cfg: dict):
                 ch = int(qs.get("chapter", ["1"])[0])
                 v1 = int(qs.get("v_start", ["1"])[0])
                 v2 = int(qs.get("v_end", ["7"])[0])
+                if not (1 <= ch <= 150 and 1 <= v1 <= v2 <= 176):
+                    return self._send_json({"error":"Invalid verse range"},400)
                 return self._send_json(fetch_passage(cfg, book, ch, v1, v2))
 
             if parsed.path == "/api/search":
                 q = qs.get("q", [""])[0].strip()
                 cat = qs.get("cat", [""])[0].strip()
-                limit = int(qs.get("limit", ["12"])[0])
+                limit = min(100, max(1, int(qs.get("limit", ["12"])[0])))
                 if not q:
                     return self._send_json({"results": []})
                 return self._send_json(search_local_fts(cfg, q, cat, limit))
 
             if parsed.path == "/api/logos":
                 q = qs.get("q", [""])[0].strip()
-                limit = int(qs.get("limit", ["25"])[0])
+                limit = min(100, max(1, int(qs.get("limit", ["25"])[0])))
                 if not q:
                     return self._send_json({"results": []})
                 return self._send_json(search_logos_catalog(cfg, q, limit))
@@ -103,6 +128,8 @@ def main() -> None:
     host = args.host or cfg.get("server_host", "127.0.0.1")
     port = args.port or int(cfg.get("server_port", 8787))
 
+    if host not in ("127.0.0.1", "localhost"):
+        raise SystemExit("Loopback only")
     server = ThreadingHTTPServer((host, port), make_handler(cfg))
     print(f"Abide Workbench running at http://{host}:{port}  (Press Ctrl+C to stop)")
     try:

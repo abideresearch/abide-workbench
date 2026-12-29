@@ -54,7 +54,9 @@ class TestWorkbenchCore(unittest.TestCase):
         self.assertIn("Pronominal Suffix", noun_suf)
 
     def test_hebrew_cohortative_and_object_marker_genesis_1_26(self):
-        # Gen 1:26 נַעֲשֶׂה -> HVqh1cp (Qal Cohortative 1cp)
+        # OSHB tags the form as yiqtol. Volitional force belongs to interpretation.
+        self.assertIn("Imperfect", decode_hebrew_morph("HVqi1cp"))
+        # Separate synthetic cohortative tag
         coh = decode_hebrew_morph("HVqh1cp")
         self.assertIn("Qal", coh)
         self.assertIn("Cohortative", coh)

@@ -317,6 +317,7 @@
   </main>
 
   <script>
+    function safeText(s){const el=document.createElement('span');el.textContent=String(s??'');return el.innerHTML.replaceAll('"','&quot;').replaceAll("'",'&#39;')}
     const basket = [];
 
     function switchTab(name, btn) {
@@ -345,11 +346,11 @@
       el.innerHTML = basket.map((item, idx) => `
         <div class="basket-item">
           <div class="b-head">
-            <span>${idx+1}. ${item.title}</span>
+            <span>${idx+1}. ${safeText(item.title)}</span>
             <button class="mini" onclick="basket.splice(${idx},1);renderBasket();">✕</button>
           </div>
-          <div style="color:#64748B; margin-bottom:0.2rem;">${item.locator}</div>
-          <div>${item.body.slice(0, 140)}${item.body.length > 140 ? '…' : ''}</div>
+          <div style="color:#64748B; margin-bottom:0.2rem;">${safeText(item.locator)}</div>
+          <div>${safeText(item.body.slice(0, 140))}${item.body.length > 140 ? '…' : ''}</div>
         </div>
       `).join('');
     }
@@ -385,7 +386,7 @@
       const res = await fetch(`/api/passage?book=${encodeURIComponent(b)}&chapter=${c}&v_start=${v1}&v_end=${v2}`);
       const d = await res.json();
       const out = document.getElementById('passageOut');
-      if (d.error) { out.innerHTML = `<p style="color:#DC2626">${d.error}</p>`; return; }
+      if (d.error) { out.innerHTML = `<p style="color:#DC2626">${safeText(d.error)}</p>`; return; }
       const isRtl = d.testament === 'OT';
       window._lastVerses = d.verses;
       out.innerHTML = d.verses.map((v, vi) => `
@@ -430,16 +431,16 @@
       const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(cat)}&limit=12`);
       const d = await res.json();
       const out = document.getElementById('ftsOut');
-      if (d.error) { out.innerHTML = `<p style="color:#DC2626">${d.error}</p>`; return; }
+      if (d.error) { out.innerHTML = `<p style="color:#DC2626">${safeText(d.error)}</p>`; return; }
       window._lastHits = d.results || [];
       if (!window._lastHits.length) { out.innerHTML = '<p>无匹配结果，请尝试英文关键词或双引号词组。</p>'; return; }
       out.innerHTML = window._lastHits.map((h, i) => `
         <div class="hit-card">
           <div class="hit-meta">
-            <span>${h.book} · ${h.locator}</span>
+            <span>${safeText(h.book)} · ${safeText(h.locator)}</span>
             <button class="mini" onclick="pinHit(${i})">+ 加入素材篮</button>
           </div>
-          <div class="hit-snip">${h.snippet}</div>
+          <div class="hit-snip">${safeText(h.snippet).replaceAll("&lt;mark&gt;","<mark>").replaceAll("&lt;/mark&gt;","</mark>")}</div>
         </div>
       `).join('');
     }
@@ -459,10 +460,10 @@
       out.innerHTML = d.results.map(r => `
         <div class="hit-card">
           <div class="hit-meta">
-            <span>${r.title} (${r.languages})</span>
-            ${r.logos_uri ? `<a href="${r.logos_uri}" class="mini" style="text-decoration:none;">↗ 在 Logos 客户端打开</a>` : ''}
+            <span>${safeText(r.title)} (${safeText(r.languages)})</span>
+            ${r.logos_uri ? `<a href="${safeText(r.logos_uri)}" class="mini" style="text-decoration:none;">↗ 在 Logos 客户端打开</a>` : ''}
           </div>
-          <div style="font-size:0.83rem; color:var(--muted);">${r.authors} ${r.series ? '· ' + r.series : ''} · <code>${r.resource_id}</code></div>
+          <div style="font-size:0.83rem; color:var(--muted);">${safeText(r.authors)} ${r.series ? '· ' + safeText(r.series) : ''} · <code>${safeText(r.resource_id)}</code></div>
         </div>
       `).join('');
     }

@@ -10,14 +10,25 @@ from typing import Any, Dict, List
 _LOGOS_CACHE: List[Dict[str, str]] | None = None
 
 
+def _index_reader(path):
+    """Read a live index in ro mode. Only sealed snapshots use immutable."""
+    from pathlib import Path
+    import os
+    p = Path(path).resolve()
+    uri = p.as_uri() + "?mode=ro"
+    if not os.access(p.parent, os.W_OK) and not any(Path(str(p)+x).exists() for x in ("-wal", "-journal", "-shm")):
+        uri += "&immutable=1"
+    return sqlite3.connect(uri, uri=True)
+
+
 def search_local_fts(cfg: Dict[str, Any], query: str, category: str = "", limit: int = 12) -> Dict[str, Any]:
     db_path = cfg.get("sqlite_fts_path", "")
     if not db_path or not os.path.exists(db_path):
         return {"query": query, "total_books": 0, "total_chunks": 0, "results": [], "note": "SQLite FTS5 index not found yet."}
 
-    conn = sqlite3.connect(db_path)
+    conn = _index_reader(db_path)
     try:
-        total_books = conn.execute("SELECT COUNT(*) FROM indexed_files").fetchone()[0]
+        total_books = conn.execute("SELECT COUNT(DISTINCT book_title) FROM chunks_fts").fetchone()[0]
         total_chunks = conn.execute("SELECT COUNT(*) FROM chunks_fts").fetchone()[0]
         sql = """
             SELECT book_title, category, locator,
